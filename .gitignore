@@ -1,0 +1,8 @@
+.DS_Store
+.idea/
+checkpoints/
+data/
+logs/
+models/
+pretrained/
+__pycache__/

@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能商品分类系统</title>
+<style>
+  :root {
+    --primary: #4F46E5;
+    --primary-light: #818CF8;
+    --primary-dark: #3730A3;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --bg: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --text: #1E293B;
+    --text-secondary: #64748B;
+    --border: #E2E8F0;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,.08), 0 4px 10px rgba(0,0,0,.04);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --transition: .2s cubic-bezier(.4,0,.2,1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 30%, #F0FDF4 70%, #ECFDF5 100%);
+    min-height: 100vh;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, #6366F1 100%);
+    padding: 32px 0 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .header-content {
+    position: relative;
+    z-index: 1;
+  }
+  .header-icon {
+    width: 56px;
+    height: 56px;
+    background: rgba(255,255,255,.15);
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 12px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.2);
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -.5px;
+  }
+  .header p {
+    color: rgba(255,255,255,.75);
+    font-size: 14px;
+    margin-top: 6px;
+  }
+
+  /* Container */
+  .container {
+    max-width: 900px;
+    margin: -24px auto 40px;
+    padding: 0 20px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Card */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-header .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+  .card-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .card-body {
+    padding: 24px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: #F1F5F9;
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .tab-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .tab-btn:hover:not(.active) {
+    color: var(--text);
+  }
+
+  /* Input */
+  .input-group {
+    position: relative;
+  }
+  .input-group textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    resize: vertical;
+    min-height: 60px;
+    transition: var(--transition);
+    background: #FAFBFC;
+    line-height: 1.5;
+  }
+  .input-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(79,70,229,.1);
+  }
+  .input-group textarea::placeholder {
+    color: #94A3B8;
+  }
+  .char-count {
+    text-align: right;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, #6366F1 100%);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(79,70,229,.3);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(79,70,229,.4);
+  }
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+  .btn-primary:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-secondary {
+    background: #F1F5F9;
+    color: var(--text);
+  }
+  .btn-secondary:hover { background: #E2E8F0; }
+  .btn-sm {
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    align-items: center;
+  }
+
+  /* Spinner */
+  .spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Result */
+  .result-area {
+    margin-top: 20px;
+    display: none;
+  }
+  .result-area.show {
+    display: block;
+  }
+  .result-card {
+    background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%);
+    border: 1px solid #A7F3D0;
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .result-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--success);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .result-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .result-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 2px;
+  }
+  .result-category {
+    font-size: 20px;
+    font-weight: 700;
+    color: #065F46;
+  }
+  .result-title {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Batch Results */
+  .batch-results {
+    margin-top: 20px;
+    display: none;
+  }
+  .batch-results.show { display: block; }
+  .batch-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .batch-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: #F8FAFC;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .batch-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .batch-table tr:last-child td { border-bottom: none; }
+  .batch-table tr:hover td { background: #F8FAFC; }
+  .batch-table .title-col {
+    max-width: 400px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .category-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #EEF2FF;
+    color: var(--primary);
+  }
+
+  /* History */
+  .history-list {
+    max-height: 400px;
+    overflow-y: auto;
+  }
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    transition: var(--transition);
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-item:hover { background: #F8FAFC; }
+  .history-item .title {
+    flex: 1;
+    font-size: 14px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-item .time {
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+  }
+  .empty-state .empty-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    opacity: .5;
+  }
+
+  /* API Doc */
+  .api-section {
+    margin-top: 24px;
+  }
+  .endpoint {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .method {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--success);
+    letter-spacing: .5px;
+  }
+  .endpoint .path {
+    font-family: 'SF Mono', 'Fira Code', 'Fira Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+    background: #F1F5F9;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .code-block {
+    background: #1E293B;
+    color: #E2E8F0;
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    font-family: 'SF Mono', 'Fira Code', 'Fira Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin-bottom: 16px;
+  }
+  .code-block .key { color: #93C5FD; }
+  .code-block .string { color: #A5D6A7; }
+  .code-block .comment { color: #64748B; }
+  .code-block .url { color: #FCA5A5; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    z-index: 999;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: all .3s ease;
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .header h1 { font-size: 22px; }
+    .card-body { padding: 16px; }
+    .result-card { flex-direction: column; text-align: center; }
+    .batch-table { font-size: 12px; }
+    .batch-table th, .batch-table td { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-content">
+    <div class="header-icon">🏷️</div>
+    <h1>智能商品分类系统</h1>
+    <p>基于 BERT 深度学习的商品标题自动分类引擎</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 预测卡片 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="dot"></div>
+      <h2>商品分类预测</h2>
+    </div>
+    <div class="card-body">
+      <!-- 模式切换 -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchMode('single')">单个预测</button>
+        <button class="tab-btn" onclick="switchMode('batch')">批量预测</button>
+      </div>
+
+      <!-- 单个预测 -->
+      <div id="single-mode">
+        <div class="input-group">
+          <textarea id="singleInput" placeholder="请输入商品标题，例如：瓦伦丁Wurenbacher小麦西柚啤酒500ml*12听整箱装德国原装进口果啤" rows="2" maxlength="512" oninput="updateCharCount()"></textarea>
+          <div class="char-count"><span id="charCount">0</span> / 512</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="singleBtn" onclick="predictSingle()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            开始预测
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="clearSingle()">清空</button>
+        </div>
+        <div class="result-area" id="singleResult"></div>
+      </div>
+
+      <!-- 批量预测 -->
+      <div id="batch-mode" style="display:none;">
+        <div class="input-group">
+          <textarea id="batchInput" placeholder="每行输入一个商品标题，例如：&#10;瓦伦丁小麦西柚啤酒500ml*12听整箱装&#10;三鲜狮子头200g/2只加热即食&#10;齐心Comix40ml红色快干清洁印油" rows="5" oninput="updateBatchCount()"></textarea>
+          <div class="char-count"><span id="batchLineCount">0</span> 条商品</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="batchBtn" onclick="predictBatch()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            批量预测
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="clearBatch()">清空</button>
+        </div>
+        <div class="batch-results" id="batchResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 历史记录 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="dot" style="background:var(--warning);"></div>
+      <h2>预测历史</h2>
+      <button class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="clearHistory()">清空历史</button>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div class="history-list" id="historyList">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <p>暂无预测记录</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API 文档 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="dot" style="background:var(--success);"></div>
+      <h2>API 接口文档</h2>
+      <span style="margin-left:auto;font-size:12px;color:var(--text-secondary);">Base URL: http://localhost:8000</span>
+    </div>
+    <div class="card-body">
+      <div class="api-section">
+        <h3 style="font-size:15px;margin-bottom:12px;color:var(--text);">1. 商品分类预测</h3>
+        <div class="endpoint">
+          <span class="method">POST</span>
+          <span class="path">/predict</span>
+        </div>
+        <p style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">根据商品标题文本，预测商品所属品类。</p>
+
+        <p style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text);">请求参数 (JSON Body)</p>
+        <div class="code-block">
+          <span class="key">"title"</span>: <span class="string">"string"</span>  <span class="comment">// 必填，商品标题文本</span>
+        </div>
+
+        <p style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text);">请求示例</p>
+        <div class="code-block">
+<span class="comment">// POST /predict</span>
+<span class="comment">// Content-Type: application/json</span>
+{
+  <span class="key">"title"</span>: <span class="string">"瓦伦丁小麦西柚啤酒500ml*12听整箱装德国原装进口果啤"</span>
+}
+        </div>
+
+        <p style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text);">响应示例</p>
+        <div class="code-block">
+<span class="comment">// HTTP 200 OK</span>
+{
+  <span class="key">"商品标题"</span>: <span class="string">"瓦伦丁小麦西柚啤酒500ml*12听整箱装德国原装进口果啤"</span>,
+  <span class="key">"品类"</span>: <span class="string">"酒饮冲调"</span>
+}
+        </div>
+
+        <p style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text);">cURL 示例</p>
+        <div class="code-block">
+curl -X POST <span class="url">http://localhost:8000/predict</span> \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{"title": "瓦伦丁小麦西柚啤酒500ml*12听整箱装"}'</span>
+        </div>
+
+        <h3 style="font-size:15px;margin:24px 0 12px;color:var(--text);">2. 品类列表</h3>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">系统支持以下 <strong>30</strong> 个商品品类：</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;" id="categoryList"></div>
+
+        <h3 style="font-size:15px;margin:24px 0 12px;color:var(--text);">3. 错误响应</h3>
+        <div class="code-block">
+<span class="comment">// HTTP 422 Unprocessable Entity — 请求参数校验失败</span>
+{
+  <span class="key">"detail"</span>: [
+    {
+      <span class="key">"loc"</span>: [<span class="string">"body"</span>, <span class="string">"title"</span>],
+      <span class="key">"msg"</span>: <span class="string">"field required"</span>,
+      <span class="key">"type"</span>: <span class="string">"value_error.missing"</span>
+    }
+  ]
+}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Powered by BERT — 智能商品分类引擎 v1.0
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = 'http://localhost:8000';
+const CATEGORIES = [
+  '3C数码','个护','书籍','乳品','休闲食品','健康','健康食品','办公','宠物',
+  '家居','家电','服饰内衣','母婴','水产','水果','汽车用品','清洁','玩具',
+  '礼品','粮油速食','美妆','肉禽蛋','蔬菜','运动','酒饮冲调','钟表配饰',
+  '鞋靴箱包','餐饮','香烟','鲜花绿植'
+];
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+  renderCategoryList();
+  renderHistory();
+});
+
+function renderCategoryList() {
+  const el = document.getElementById('categoryList');
+  el.innerHTML = CATEGORIES.map(c =>
+    `<span class="category-badge">${c}</span>`
+  ).join('');
+}
+
+// Mode Switch
+function switchMode(mode) {
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', (mode === 'single' && i === 0) || (mode === 'batch' && i === 1));
+  });
+  document.getElementById('single-mode').style.display = mode === 'single' ? 'block' : 'none';
+  document.getElementById('batch-mode').style.display = mode === 'batch' ? 'block' : 'none';
+}
+
+// Char Count
+function updateCharCount() {
+  const len = document.getElementById('singleInput').value.length;
+  document.getElementById('charCount').textContent = len;
+}
+function updateBatchCount() {
+  const lines = document.getElementById('batchInput').value.trim().split('\n').filter(l => l.trim());
+  document.getElementById('batchLineCount').textContent = lines.length;
+}
+
+// Toast
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = `toast ${type} show`;
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// Single Predict
+async function predictSingle() {
+  const input = document.getElementById('singleInput');
+  const title = input.value.trim();
+  if (!title) { showToast('请输入商品标题', 'error'); return; }
+
+  const btn = document.getElementById('singleBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> 预测中...';
+
+  try {
+    const res = await fetch(`${API_BASE}/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    document.getElementById('singleResult').innerHTML = `
+      <div class="result-card">
+        <div class="result-icon">✓</div>
+        <div class="result-info">
+          <div class="result-label">预测品类</div>
+          <div class="result-category">${escapeHtml(data['品类'])}</div>
+          <div class="result-title" title="${escapeHtml(data['商品标题'])}">${escapeHtml(data['商品标题'])}</div>
+        </div>
+      </div>
+    `;
+    document.getElementById('singleResult').classList.add('show');
+    addHistory(title, data['品类']);
+  } catch (e) {
+    showToast(`预测失败: ${e.message}`, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg> 开始预测`;
+  }
+}
+
+// Batch Predict
+async function predictBatch() {
+  const input = document.getElementById('batchInput');
+  const titles = input.value.trim().split('\n').filter(l => l.trim());
+  if (!titles.length) { showToast('请输入至少一个商品标题', 'error'); return; }
+
+  const btn = document.getElementById('batchBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> 预测中...';
+
+  const results = [];
+  for (let i = 0; i < titles.length; i++) {
+    try {
+      const res = await fetch(`${API_BASE}/predict`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: titles[i].trim() })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      results.push({ title: titles[i].trim(), category: data['品类'], success: true });
+    } catch (e) {
+      results.push({ title: titles[i].trim(), category: '预测失败', success: false });
+    }
+  }
+
+  document.getElementById('batchResult').innerHTML = `
+    <table class="batch-table">
+      <thead><tr><th>#</th><th>商品标题</th><th>预测品类</th></tr></thead>
+      <tbody>
+        ${results.map((r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td class="title-col" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}</td>
+            <td><span class="category-badge" style="${r.success ? '' : 'background:#FEE2E2;color:#DC2626;'}">${escapeHtml(r.category)}</span></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  document.getElementById('batchResult').classList.add('show');
+
+  results.forEach(r => { if (r.success) addHistory(r.title, r.category); });
+  showToast(`完成 ${results.length} 条预测`);
+  btn.disabled = false;
+  btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg> 批量预测`;
+}
+
+// History
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('predictionHistory') || '[]'); }
+  catch { return []; }
+}
+function addHistory(title, category) {
+  const history = getHistory();
+  history.unshift({ title, category, time: new Date().toLocaleString('zh-CN') });
+  if (history.length > 50) history.length = 50;
+  localStorage.setItem('predictionHistory', JSON.stringify(history));
+  renderHistory();
+}
+function renderHistory() {
+  const history = getHistory();
+  const el = document.getElementById('historyList');
+  if (!history.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>暂无预测记录</p></div>';
+    return;
+  }
+  el.innerHTML = history.map(h => `
+    <div class="history-item">
+      <span class="title" title="${escapeHtml(h.title)}">${escapeHtml(h.title)}</span>
+      <span class="category-badge">${escapeHtml(h.category)}</span>
+      <span class="time">${h.time}</span>
+    </div>
+  `).join('');
+}
+function clearHistory() {
+  localStorage.removeItem('predictionHistory');
+  renderHistory();
+  showToast('历史记录已清空');
+}
+
+// Clear
+function clearSingle() {
+  document.getElementById('singleInput').value = '';
+  document.getElementById('singleResult').classList.remove('show');
+  document.getElementById('singleResult').innerHTML = '';
+  updateCharCount();
+}
+function clearBatch() {
+  document.getElementById('batchInput').value = '';
+  document.getElementById('batchResult').classList.remove('show');
+  document.getElementById('batchResult').innerHTML = '';
+  updateBatchCount();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>
