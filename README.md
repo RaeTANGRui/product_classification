@@ -516,7 +516,6 @@ device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 - [HuggingFace Transformers](https://huggingface.co/transformers) — 提供预训练模型与工具链
 - [PyTorch](https://pytorch.org/) — 深度学习框架
 - [FastAPI](https://fastapi.tiangolo.com/) — 现代 Web 框架
-- [尚硅谷](https://www.atguigu.com/) — 教学指导
 
 ---
 
